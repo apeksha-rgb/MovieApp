@@ -2,32 +2,19 @@ import React, { useEffect, useState } from 'react'
 import Search from './components/Search'
 import MovieCard from './components/MovieCard'
 
-const API_BASE_URL = "https://api.themoviedb.org/3"
-
-const API_KEY = import.meta.env.VITE_TMDB_API_KEY
-
-const API_OPTIONS = {
-  method: 'GET',
-  headers:{
-    accept: 'application/json',
-    Authorization : `Bearer ${API_KEY}`
-
-  }
-  
-
-}
-
-
-
 const App = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [movieList, setMovieList] = useState([])
   const [errorMessage, setErrorMessage] = useState('')
+
   const fetchMovies= async (query ='') => {
     try{
-      const endPoint = query ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(query)}` : `${API_BASE_URL}/movie/popular?language=en-US`
+      setErrorMessage("")
+      const tmdbPath= query
+      ? `/search/movie?query=${encodeURIComponent(query)}`
+      : '/movie/popular?language=en-US'
 
-      const response = await fetch(endPoint,API_OPTIONS)
+      const response = await fetch(`/.netlify/functions/movies?endpoint=${encodeURIComponent(tmdbPath)}`)
       
       if(!response.ok){
         throw new Error(`Failed to fetch movies`)
@@ -39,7 +26,7 @@ const App = () => {
       setMovieList(data.results || [])
     }catch (error) {
       console.log(`Error in fetching movies: ${error}`)
-      setErrorMessage('Error Fetching movies, Please Try again letter')
+      setErrorMessage('Error Fetching movies, Please Try again later')
     }
   }
 
@@ -63,13 +50,15 @@ const App = () => {
           </header>
           <section className='all-movies'>
             <h2>All Movies</h2>
-              <ul>
+              {errorMessage ? (
+                <p className = "text-red-500">{errorMessage}</p>
+              ) : (
+                <ul>
                 {movieList.map((movie)=>(
-<MovieCard key={movie.id} movie={movie} />
-)
-
-              )}
+                  <MovieCard key={movie.id} movie={movie} />
+                ))}
               </ul>
+              )}
           </section>
           <h1 className='text-white text-3xl'>{searchTerm}</h1>
         </div>
