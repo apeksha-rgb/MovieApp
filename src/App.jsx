@@ -49,7 +49,7 @@ const App = () => {
           />
           </header>
           <section className='all-movies'>
-            <h2>All Movies</h2>
+            {/* <h2>All Movies</h2> */}
               {errorMessage ? (
                 <p className = "text-red-500">{errorMessage}</p>
               ) : (
@@ -60,7 +60,7 @@ const App = () => {
               </ul>
               )}
           </section>
-          <h1 className='text-white text-3xl'>{searchTerm}</h1>
+          {/* <h1 className='text-white text-3xl'>{searchTerm}</h1> */}
         </div>
       
     </main>
